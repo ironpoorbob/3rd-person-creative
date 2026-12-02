@@ -1,0 +1,68 @@
+---
+import type { SectionColorProps } from '../../types/section';
+import ProjectStoryImage, { type Props as StoryImage } from './ProjectStoryImage.astro';
+
+export interface Props extends SectionColorProps {
+  layout?: 'columns' | 'stacked';
+  eyebrow: string;
+  headline: string;
+  subheadline?: string;
+  paragraphs?: string[];
+  subsections: { headline?: string; paragraphs?: string[]; image: StoryImage }[];
+  id?: string;
+}
+const { layout = 'columns', eyebrow, headline, subheadline, paragraphs = [], subsections, id, colorMode = 'light' } = Astro.props;
+const columns = Math.min(subsections.length, 3);
+---
+
+<section class="project-story brand-section" data-layout={layout} data-color-mode={colorMode} id={id} aria-label={headline}>
+  <div class="site-content story-inner">
+    <header>
+      <p class="story-eyebrow">{eyebrow}</p>
+      <h2>{headline}</h2>
+      {subheadline && <p class="story-subheadline">{subheadline}</p>}
+    </header>
+    {paragraphs.length > 0 && <div class="story-description">{paragraphs.map(paragraph => <p>{paragraph}</p>)}</div>}
+    {layout === 'stacked' && subsections.some(item => item.headline || item.paragraphs?.length) &&
+      <div class="story-description">
+        {subsections.map(item => !!(item.headline || item.paragraphs?.length) && <div class="story-copy">
+          {item.headline && <h3>{item.headline}</h3>}
+          {item.paragraphs?.map(paragraph => <p>{paragraph}</p>)}
+        </div>)}
+      </div>}
+    <div class="story-grid" style={`--story-columns: ${columns}; --story-tablet-columns: ${Math.min(columns, 2)}`}>
+      {subsections.map(item => layout === 'columns' ? <div class="story-column">
+        {item.headline && <h3>{item.headline}</h3>}
+        {!!item.paragraphs?.length && <div class="column-copy">{item.paragraphs.map(paragraph => <p>{paragraph}</p>)}</div>}
+        <div class="story-image"><ProjectStoryImage {...item.image} /></div>
+      </div> : <ProjectStoryImage {...item.image} />)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .project-story { font-family: var(--font-body); scroll-margin-top: 6rem; }
+  .story-inner { padding-block: clamp(32px, 4vw, 56px); border-top: 1px solid var(--section-line); }
+  .story-eyebrow { color: #af5b45; margin: 0; font-size: 13px; font-weight: 700; line-height: 1.5; text-transform: uppercase; letter-spacing: .06em; }
+  h2 { margin: 16px 0 0; font: 700 clamp(30px, 3.8vw, 54px)/1.15 var(--font-heading); letter-spacing: -.05em; overflow-wrap: anywhere; }
+  .story-subheadline { margin: 14px 0 0; font-size: clamp(21px, 2.2vw, 28px); font-weight: 700; line-height: 1.4; }
+  h3 { margin: 0; font: 700 clamp(20px, 2vw, 24px)/1.3 var(--font-heading); overflow-wrap: anywhere; }
+  .story-description { margin-top: 24px; }
+  .story-description p, .column-copy p { margin: 0; font-size: clamp(17px, 1.6vw, 21px); line-height: 1.5; color: var(--section-muted); overflow-wrap: anywhere; }
+  .story-description p + p, .column-copy p + p { margin-top: 18px; }
+  .story-copy + .story-copy { margin-top: 24px; }
+  .story-copy h3 { margin-bottom: 12px; }
+  .story-grid { display: grid; grid-template-columns: repeat(var(--story-columns), minmax(0, 1fr)); gap: 20px 30px; margin-top: 36px; }
+  .story-column { display: grid; grid-template-rows: subgrid; grid-row: span 3; min-width: 0; }
+  .story-column h3 { grid-row: 1; }
+  .column-copy { grid-row: 2; }
+  .story-image { grid-row: 3; }
+  @media (max-width: 900px) {
+    .story-grid { grid-template-columns: repeat(var(--story-tablet-columns), minmax(0, 1fr)); }
+  }
+  @media (max-width: 600px) {
+    .story-grid { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
+    .story-column + .story-column { margin-top: 24px; }
+    .project-story[data-layout='stacked'] .story-grid { row-gap: 28px; }
+  }
+</style>

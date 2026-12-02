@@ -1,0 +1,12 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import DetailPage from '../../layouts/DetailPage.astro';
+
+export async function getStaticPaths() {
+  const services = await getCollection('servicePages');
+  return services.map(service => ({ params: { slug: service.id }, props: { service } }));
+}
+interface Props { service: CollectionEntry<'servicePages'>; }
+const { service } = Astro.props;
+---
+<DetailPage data={service.data} />

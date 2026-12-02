@@ -1,4 +1,4 @@
-import { defineCollection } from 'astro:content';
+import { defineCollection, type SchemaContext } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { colorModes } from './types/section';
@@ -126,4 +126,114 @@ const pages = defineCollection({
   }),
 });
 
-export const collections = { blog, pages };
+const projectInfoText = z.object({
+  eyebrow: z.string().optional(),
+  headline: z.string().min(1),
+  paragraphs: z.array(z.string().min(1)).min(1),
+}).strict();
+
+const detailPageSchema = ({ image }: SchemaContext) => z.object({
+    title: z.string().min(1),
+    description: z.string().min(1),
+    backLink: z.object({
+      text: z.string().min(1),
+      href: z.string().min(1),
+      colorMode: z.enum(colorModes).optional(),
+    }).strict().optional(),
+    cta: z.object({
+      headline: z.string().min(1),
+      linkText: z.string().min(1),
+      href: z.string().min(1),
+      colorMode: z.enum(colorModes).optional(),
+    }).strict().optional(),
+    sections: z.array(z.discriminatedUnion('type', [
+      z.object({
+        type: z.literal('projectIntro'),
+        props: z.object({
+          headline: z.string().min(1),
+          description: z.string().min(1),
+          links: z.array(z.object({ text: z.string().min(1), href: z.string().min(1) })).optional(),
+          id: z.string().optional(),
+          colorMode: z.enum(colorModes).optional(),
+        }).strict(),
+      }).strict(),
+      z.object({
+        type: z.literal('projectHero'),
+        props: z.object({
+          eyebrow: z.string().min(1),
+          headline: z.string().min(1),
+          description: z.string().min(1),
+          client: z.string().min(1),
+          year: z.string().optional(),
+          image: z.object({ src: image(), alt: z.string().min(1), caption: z.string().optional() }),
+          id: z.string().optional(),
+          colorMode: z.enum(colorModes).optional(),
+        }).strict(),
+      }).strict(),
+      z.object({
+        type: z.literal('projectStory'),
+        props: z.object({
+          layout: z.enum(['columns', 'stacked']).optional(),
+          eyebrow: z.string().min(1),
+          headline: z.string().min(1),
+          subheadline: z.string().optional(),
+          paragraphs: z.array(z.string().min(1)).optional(),
+          subsections: z.array(z.object({
+            headline: z.string().min(1).optional(),
+            paragraphs: z.array(z.string().min(1)).optional(),
+            image: z.object({ src: image(), alt: z.string().min(1), caption: z.string().optional() }).strict(),
+          }).strict()).min(1),
+          id: z.string().optional(),
+          colorMode: z.enum(colorModes).optional(),
+        }).strict(),
+      }).strict(),
+      z.object({
+        type: z.literal('projectInfo'),
+        props: z.object({
+          id: z.string().optional(),
+          colorMode: z.enum(colorModes).optional(),
+          subsections: z.array(projectInfoText).min(1),
+          feature: projectInfoText.extend({
+            image: z.object({ src: image(), alt: z.string().min(1), caption: z.string().optional() }).strict(),
+          }),
+        }).strict(),
+      }).strict(),
+      z.object({
+        type: z.literal('projectGallery'),
+        props: z.object({
+          id: z.string().optional(),
+          colorMode: z.enum(colorModes).optional(),
+          eyebrow: z.string().optional(),
+          headline: z.string().min(1),
+          images: z.array(z.object({
+            src: image(),
+            alt: z.string().min(1),
+            caption: z.string().optional(),
+          }).strict()).min(1),
+        }).strict(),
+      }).strict(),
+      z.object({
+        type: z.literal('video'),
+        props: z.object({
+          eyebrow: z.string().optional(),
+          headline: z.string().min(1),
+          embedUrl: z.string().url(),
+          videoTitle: z.string().min(1).optional(),
+          id: z.string().optional(),
+          colorMode: z.enum(colorModes).optional(),
+        }).strict(),
+      }).strict(),
+    ])),
+  });
+
+const projectPages = defineCollection({
+  loader: glob({ base: './src/content/project-pages', pattern: '*.md' }),
+  schema: detailPageSchema,
+});
+
+const servicePages = defineCollection({
+  loader: glob({ base: './src/content/service-pages', pattern: '*.md' }),
+  schema: detailPageSchema,
+});
+
+export const collections = { blog, pages, projectPages, servicePages };

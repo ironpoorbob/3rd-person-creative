@@ -1,0 +1,12 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import DetailPage from '../../layouts/DetailPage.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projectPages');
+  return projects.map(project => ({ params: { slug: project.id }, props: { project } }));
+}
+interface Props { project: CollectionEntry<'projectPages'>; }
+const { project } = Astro.props;
+---
+<DetailPage data={project.data} />

@@ -1,0 +1,38 @@
+---
+import type { SectionColorProps } from '../../types/section';
+import { withBase } from '../../utils/paths';
+
+export interface Props extends SectionColorProps {
+  headline: string;
+  description: string;
+  links?: { text: string; href: string }[];
+  id?: string;
+}
+const { headline, description, links = [], id, colorMode = 'light' } = Astro.props;
+---
+<section class="project-intro brand-section" data-color-mode={colorMode} id={id}>
+  <div class="site-content intro-inner">
+    <h1>{headline}</h1>
+    <p>{description}</p>
+    {links.length > 0 && <nav aria-label="Project sections">
+      {links.map(link => <a href={withBase(link.href)}>
+        {link.text}
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M12 4v16m-6-6 6 6 6-6" />
+        </svg>
+      </a>)}
+    </nav>}
+  </div>
+</section>
+<style>
+  .project-intro { font-family: var(--font-body); scroll-margin-top: 6rem; }
+  .intro-inner { padding-block: 20px 32px; border-bottom: 1px solid var(--section-line); }
+  a { color: var(--section-text); font-weight: 700; text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  a:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+  a svg { width: 16px; height: 16px; flex: 0 0 16px; }
+  h1 { margin: 0 0 24px; font: 700 clamp(34px, 4.3vw, 62px)/1.12 var(--font-heading); letter-spacing: -.055em; overflow-wrap: anywhere; }
+  p { max-width: 1050px; margin: 0; color: var(--section-muted); font-size: clamp(18px, 2vw, 26px); line-height: 1.45; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px 36px; margin-top: 18px; }
+  nav a { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; color: #af5b45; font-size: 16px; }
+</style>

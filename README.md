@@ -59,13 +59,65 @@ Brand fonts (Manrope and DM Sans) are self-hosted as WOFF2 in `public/fonts/`, a
 
 `src/content/pages/home.md` controls the callout below the homepage hero. Use `layout: quotes` with a `quotes` array; each item requires `quote` and `name`, with optional `role` and `organization`. The carousel inherits the callout's `colorMode`, uses manual side arrows and keyboard navigation, and does not autoplay. About keeps the standard callout layout: omit `layout` (or set `standard`) and provide the usual headline/link fields.
 
+## Video sections
+
+`src/components/shared/VideoSection.astro` provides a responsive YouTube embed with a centered 16:9 player (816px maximum width), section heading, and content-width top divider. It uses the shared fonts, margins, and section palettes.
+
+Pass `headline` and `embedUrl` (the iframe's `src` URL, not the full iframe HTML). Optional props are `eyebrow`, `videoTitle` (defaults to the headline), `id`, and `colorMode` (defaults to `light`). YouTube supplies playback and fullscreen controls; the component adds no autoplay or custom player script.
+
+```astro
+<VideoSection
+  eyebrow={video.eyebrow}
+  headline={video.headline}
+  embedUrl={video.embedUrl}
+  colorMode="light"
+/>
+```
+
+The Downtown Berkeley page at `/projects/downtown-berkeley/` uses this component. Edit `src/content/project-pages/downtown-berkeley.md` for its page title, description, headline, and ordered sections. Sections use `type: projectIntro`, `projectHero`, `projectStory`, `projectInfo`, `projectGallery`, or `video`, with nested `props`; the `projectPages` collection validates these entries. Start with one `projectIntro` for the H1, description, and optional section links. The optional page-level `backLink` object contains `text`, `href`, and optional `colorMode` (light by default); the page renders it before the sections using shared `BackLink.astro`. It is independent of the intro. `projectHero` supplies an H2, eyebrow, description, client/year, and an imported image with alt text and optional caption. Image paths are relative to the Markdown entry. All six components accept the shared `colorMode` options. `src/pages/projects/[slug].astro` generates a page for each content filename. The Berkeley video uses the supplied YouTube video `8yVtRXOCGD4`. Service detail pages now use `src/content/service-pages/*.md` and render under `/services/<slug>/`. There is no services index yet.
+
+### Service pages and shared detail layout
+
+`/services/place-branding/` follows the supplied overview layout: intro, Berkeley column story, YouTube video, and Mesa stacked story. Edit `src/content/service-pages/place-branding.md` to change its copy, assets, colors, and order. The intro links target the two story IDs.
+
+Projects and services share `detailPageSchema` in `src/content.config.ts` and `src/layouts/DetailPage.astro`, including the section renderer, navigation, footer, and page-level BackLink. Their dynamic route files only load the appropriate collection. Add future section types to the shared schema and layout once. The existing Berkeley case-study page remains independently editable in its project content entry.
+
+### Bottom contact CTA
+
+Project and service detail entries can provide a page-level `cta` object alongside `backLink` and `sections`:
+
+```yaml
+cta:
+  headline: "Have a place branding project in mind?"
+  linkText: "Let’s talk"
+  href: "/contact/"
+  colorMode: light
+```
+
+The shared detail layout renders `DetailCTA.astro` after the sections and before the footer. It uses a content-width top divider, heading, and red button with a thin arrow; the row stacks on mobile. Links support base-path deployments. Both current detail pages include this CTA.
+
+### Project gallery
+
+Use `type: projectGallery` with nested `props`: `headline`, optional `eyebrow`, and an `images` array of `src`, `alt`, and optional `caption`. It supports the shared `colorMode` options (light default) and optional anchor `id`. Images appear in two columns, switching to one on phones, with generous spacing between rows and below the final captions. The Berkeley example sits after the video; the street scene and logo temporarily stand in for the final two campaign images.
+
+### Project information section
+
+Use `type: projectInfo` with nested `props`. Its `subsections` array renders text blocks in two columns. Each block has an optional `eyebrow`, a `headline`, and a `paragraphs` array. A `feature` uses the same text fields plus an `image` (`src`, `alt`, optional `caption`) for the image-and-text row below the divider. Both rows stack on phones. Shared `colorMode` options and an optional anchor `id` are supported; the default color is light.
+
+### Project story layouts
+
+Use `type: projectStory` with nested `props`. Set `layout: columns` (default) for paired text/image columns, or `layout: stacked` for full-width copy followed by an image grid. Both stack responsively on phones and support `colorMode: white | light | orange | dark`.
+
+The section accepts `eyebrow`, `headline`, optional `subheadline`, and optional `paragraphs` (an array). Each item in `subsections` contains an `image` with `src`, `alt`, and optional `caption`, plus optional `headline` and `paragraphs`. For the stacked layout, use section-level paragraphs and image-only subsections; any subsection copy is also preserved above the gallery when switching layouts. Images use a consistent frame with the full image visible.
+
+
 ## Project previews
 
 Project cards and teasers use `src/data/projects.ts`. Each project can supply `teaser.subheadline`, `teaser.description`, and an ordered `teaser.images` array of imported assets and alt text. Each image may also have a `caption`; nonblank captions appear below that image, while omitted, empty, or whitespace-only captions produce no caption element. Add optional `href` to an image for a right-aligned “Visit website” link opening in a new tab. The caption/link row is omitted when both fields are blank. The card thumbnail (`image`) is separate; previews without gallery images fall back to it. Every popup includes a “Let's Talk” link to `/contact/`, using the configured base path. Cards open previews without a separate link, and the portfolio filter row is omitted.
 
 Add an optional `teaser.clients` array of client names to display a Clients list below the project description. Omitted or empty lists render no section.
 
-Projects use thumbnail-triggered popup carousels; standalone case-study pages have been removed.
+The Projects listing retains thumbnail-triggered popup carousels. The new Downtown Berkeley detail page is available directly at `/projects/downtown-berkeley/`; links from the listing have not been added yet.
 
 The contact page adapts the theme layout with copy, email addresses, and project types in `src/data/contact.ts`. “Send inquiry” validates the required name, email, and message, then opens a prefilled email to `hello@3rdpersoncreative.com` with all four fields. Visitors must send it from their email app; no backend or delivery service is used. Direct email links remain available as a fallback.
 

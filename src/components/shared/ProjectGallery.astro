@@ -1,0 +1,34 @@
+---
+import type { SectionColorProps } from '../../types/section';
+import ProjectStoryImage, { type Props as GalleryImage } from './ProjectStoryImage.astro';
+
+interface Props extends SectionColorProps {
+  id?: string;
+  eyebrow?: string;
+  headline: string;
+  images: GalleryImage[];
+}
+const { id, eyebrow, headline, images, colorMode = 'light' } = Astro.props;
+---
+<section class="project-gallery brand-section" id={id} data-color-mode={colorMode} aria-label={headline}>
+  <div class="site-content gallery-inner">
+    <header>
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      <h2>{headline}</h2>
+    </header>
+    <div class="gallery-grid">
+      {images.map(image => <ProjectStoryImage {...image} />)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .project-gallery { font-family: var(--font-body); scroll-margin-top: 6rem; }
+  .gallery-inner { padding-block: clamp(40px, 5vw, 72px); border-bottom: 1px solid var(--section-line); }
+  .eyebrow { margin: 0 0 12px; color: #af5b45; font-size: 13px; font-weight: 700; line-height: 1.5; text-transform: uppercase; letter-spacing: .06em; }
+  h2 { margin: 0; font: 700 clamp(28px, 3vw, 42px)/1.2 var(--font-heading); letter-spacing: -.04em; overflow-wrap: anywhere; }
+  .gallery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 4vw, 56px) 32px; margin-top: 28px; }
+  @media (max-width: 600px) {
+    .gallery-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

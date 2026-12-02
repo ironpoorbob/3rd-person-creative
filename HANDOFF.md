@@ -20,7 +20,7 @@ Read `AGENTS.md` and the project-specific portion of `README.md` before changing
 
 ## Published pages and source map
 
-There are exactly four HTML routes: `/`, `/about/`, `/projects/`, and `/contact/`.
+There are six HTML routes: `/`, `/about/`, `/projects/`, `/projects/downtown-berkeley/`, `/services/place-branding/`, and `/contact/`.
 
 | Area | Current implementation |
 | --- | --- |
@@ -33,13 +33,49 @@ There are exactly four HTML routes: `/`, `/about/`, `/projects/`, and `/contact/
 
 ### Projects
 
-Six galleries: Place Branding (5 images), Packaging (4), Identity (5), Event Branding (2), Illustration (4), Digital (8). Digital Experiences uses `ggg-logo.jpg` as its card thumbnail. Its gallery contains four Badass Women in Wine screenshots followed by four Gotta Getta Gig screenshots, including the artist profile. Thumbnails (`image`) and gallery arrays (`teaser.images`) are independent. Optional per-image `caption` and `href` render below the image, with a right-aligned Visit website link opening in a new tab; blank fields produce no empty elements. Cards use a uniform 12:7 crop, and the Projects heading uses Manrope. The grid has no filter row or card-level case-study links. Load More appears only above nine projects; further pagination work is deferred. Expanded image viewing is implemented in the same dialog, using `src/scripts/image-viewer.ts`. A magnifying-glass icon on each preview image switches to the dark full-viewport viewer with left-aligned Fit/zoom controls, drag/pinch panning, and previous/next controls. The upper-right X or Escape restores the current preview slide and image-button focus. Zoom resets between images and on resize. Larger assets are generated up to 2400px wide and loaded on demand. On November 6, 2026, the root build and Chrome checks passed for all 28 images across six galleries at 1440, 768, 375, and 320px, including the artist profile image, zoom/reset, navigation, overflow, and focus restoration. Desktop/phone screenshots were reviewed. Chrome touch emulation verified pinch zoom, panning, and Escape; physical mobile devices have not been checked.
+Six galleries: Place Branding (5 images), Packaging (4), Identity (5), Event Branding (2), Illustration (4), Digital (8). Digital Experiences uses `ggg-logo.jpg` as its card thumbnail. Its gallery contains four Badass Women in Wine screenshots followed by four Gotta Getta Gig screenshots, including the artist profile. Thumbnails (`image`) and gallery arrays (`teaser.images`) are independent. Optional per-image `caption` and `href` render below the image, with a right-aligned Visit website link opening in a new tab; blank fields produce no empty elements. Cards use a uniform 12:7 crop, and the Projects heading uses Manrope. The grid has no filter row. Cards with `teaser.projectHref` show a separate View case study link below the category, outside the preview button overlay. Load More appears only above nine projects; further pagination work is deferred. Expanded image viewing is implemented in the same dialog, using `src/scripts/image-viewer.ts`. A magnifying-glass icon on each preview image switches to the dark full-viewport viewer with left-aligned Fit/zoom controls, drag/pinch panning, and previous/next controls. The upper-right X or Escape restores the current preview slide and image-button focus. Zoom resets between images and on resize. Larger assets are generated up to 2400px wide and loaded on demand. On November 6, 2026, the root build and Chrome checks passed for all 28 images across six galleries at 1440, 768, 375, and 320px, including the artist profile image, zoom/reset, navigation, overflow, and focus restoration. Desktop/phone screenshots were reviewed. Chrome touch emulation verified pinch zoom, panning, and Escape; physical mobile devices have not been checked.
 
 Projects may provide an optional `teaser.clients` string array; nonblank names render as a Clients list below the description. Packaging contains the four supplied clients. Root build and browser checks at 1440, 768, 375, and 320px passed for list order, conditional rendering, and wrapping.
 
-`ProjectTeaser.astro` opens a native dialog from each card. It supports previous/next, arrow keys, Escape, close/backdrop click, scroll lock, and focus restoration. Every popup has a Let's Talk link to Contact. SVG gallery images use ordinary `img` elements to avoid an Astro dev image-decoding issue; raster assets use Astro Image.
+`ProjectTeaser.astro` opens a native dialog from each card. It supports previous/next, arrow keys, Escape, close/backdrop click, scroll lock, and focus restoration. Every popup has a Let's Talk link to Contact. Optional `teaser.projectHref` adds a View case study link alongside it, using withBase; Place Branding points to /projects/downtown-berkeley/. SVG gallery images use ordinary `img` elements to avoid an Astro dev image-decoding issue; raster assets use Astro Image.
 
 Both standalone case-study routes were removed, along with HeroCarousel, CaseStudyLink, and caseStudy/caseStudyHref fields. Keep the popup/carousel approach.
+
+### Bottom detail CTA
+
+`DetailCTA.astro` is rendered by DetailPage after all sections and before Footer. Both current project/service entries supply an optional page-level `cta` object (headline/linkText/href/colorMode). The design uses a content-width top divider, brand heading, and dark red contact button with thin northeast arrow; it stacks on mobile. Links use withBase.
+
+Root build and URL/asset checks passed (six pages, 447 local URLs). Browser checks passed on both detail routes at 1440/768/375/320px for placement, contact target, focus, and overflow; desktop/phone CTA screenshots reviewed. Dev initially served stale content without the cta field despite successful builds and restarts. Stopping dev, moving generated node_modules/.vite-dev and .astro/data-store.json into a temporary backup, then starting dev regenerated the cache and resolved it. No source data was removed.
+
+### Service detail pages
+
+Added `src/content/service-pages/place-branding.md` and `src/pages/services/[slug].astro`. The page uses intro → Berkeley column story → current Berkeley YouTube video → Mesa stacked story, matching the supplied overview comp with existing brand fonts. Shared story and video eyebrows now use #af5b45. No new navbar item or services index was added.
+
+Both project and service collections reuse `detailPageSchema` in content.config.ts. `src/layouts/DetailPage.astro` now owns the shared chrome, BackLink wrapper (6px top padding), and typed section renderer; project and service route files only load their collection entries. Existing project-page content stays independent.
+
+Verification: root build passed with six pages. Chrome checked the service section order, single H1, working anchor targets, loaded Berkeley images, desktop column alignment, and overflow at 1440/768/375/320px; desktop and phone screenshots reviewed. Updated the stale build-path checker (removed blog and old homepage-anchor navigation assumptions); it now passes for all six routes and 445 local URLs/assets using the current About/Projects/Contact navigation.
+
+### Project gallery
+
+`ProjectGallery.astro` renders optional eyebrow, headline, and an ordered `images` array through the existing captioned `ProjectStoryImage` child. Registered as `projectGallery` in the schema and renderer; supports the shared color modes and optional id. Two columns above 600px, one below, with 32–56px row gaps and 40–72px bottom padding. Berkeley's gallery sits after the video and before Mesa. Banners and truck match the mock; street scene and logo are explicitly temporary replacements for the street fixture/student campaign images.
+
+Root build passed (five routes). Live Chrome checks at 1440, 768, 375, and 320px confirmed all four images loaded, rows aligned, and no horizontal overflow. Desktop/phone screenshots reviewed. Dev server was refreshed for schema verification.
+
+### Project information section
+
+`ProjectInfo.astro` and `ProjectInfoText.astro` add a data-driven two-column text row followed by a divided image/text feature row. The `projectInfo` section type is registered in the project collection schema and renderer. Its `subsections` array and `feature` contain eyebrow/headline/paragraphs, with an imported image on the feature. Optional image captions and shared color modes are supported (light default). The Berkeley page includes the supplied brief, strategy, and identity content immediately before the video; existing story layouts remain available for comparison.
+
+Verified December 2, 2026: production root build passed with five routes; live Chrome checks at 1440, 768, 375, and 320px confirmed all three headings, loaded logo, and no horizontal overflow. Desktop and phone screenshots reviewed. Content and examples are documented in README.
+
+### Project story layouts
+
+Added `ProjectStory.astro` and its captioned image child `ProjectStoryImage.astro`. The `projectPages` schema and renderer support `type: projectStory` with nested props. `layout: columns` (default) pairs each subsection's optional heading/paragraphs with an image; `layout: stacked` renders full-width copy before the image grid. Section-level `paragraphs` and optional `subheadline` are supported. Both layouts support shared color modes (light default), Manrope/DM Sans, content gutters, and responsive grids. Image frames contain the full image instead of cropping.
+
+Berkeley now has the supplied brief/strategy/rollout copy and existing logo, banners, and truck assets between hero and video. The same page now also includes the supplied Downtown Mesa copy and two existing Mesa images after the video, using the stacked layout for review. No separate Mesa route was added. Root build passed (five routes). Live Chrome checks at 1440, 768, 375, and 320px verified loaded images, desktop alignment, and no horizontal overflow for both layouts; desktop and phone screenshots reviewed. The alternate layout was checked with two images and dark colors on a temporary route, which was removed afterward.
+
+### Case-study video component
+
+`src/components/shared/VideoSection.astro` provides a responsive standard YouTube iframe, shared colors/fonts, top divider, and an 816px maximum 16:9 player. `/projects/downtown-berkeley/` is the first new detail page, generated by `src/pages/projects/[slug].astro` from the `projectPages` collection in `src/content/project-pages/`. Its content contains SEO title/description and ordered `projectIntro`, `projectHero`, `projectStory`, `projectInfo`, and `video` sections with nested props. ProjectIntro renders the sole H1, description, and section links. The optional top-level content field `backLink` (text/href/colorMode) is rendered before all sections by the page through shared `BackLink.astro`; it is no longer an intro prop. BackLink handles the thin SVG arrow, red styling, keyboard focus, and withBase URL conversion. ProjectHero renders an H2, eyebrow, description, client/year, and captioned image. The page retains its Berkeley intro and route, with a Mesa story below the video to preview the alternate layout; its street-scene hero is `src/assets/img/projects/general/downtown-berkeley.jpg`. Both new components use the shared fonts, content margins, and color modes. Shared Navbar/Footer wrap the page. The existing Projects listing and preview behavior are unchanged; the Place Branding card and popup now link to the Berkeley detail page via optional `teaser.projectHref`. `/services/place-branding/` is now implemented; there is no services index. The temporary sample has been replaced with the supplied Berkeley YouTube video `8yVtRXOCGD4`, using its embed URL and a descriptive iframe title. The original case-study experiments remain removed.
 
 ### Contact behavior
 
