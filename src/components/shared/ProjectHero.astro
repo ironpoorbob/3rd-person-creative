@@ -1,0 +1,39 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { SectionColorProps } from '../../types/section';
+
+export interface Props extends SectionColorProps {
+  eyebrow: string;
+  headline: string;
+  description: string;
+  client: string;
+  year?: string;
+  image: { src: ImageMetadata; alt: string; caption?: string };
+  id?: string;
+}
+const { eyebrow, headline, description, client, year, image, id, colorMode = 'light' } = Astro.props;
+---
+<section class="project-hero brand-section" data-color-mode={colorMode} id={id} aria-label={headline}>
+  <div class="site-content hero-inner">
+    <p class="hero-eyebrow">{eyebrow}</p>
+    <h2>{headline}</h2>
+    <p class="hero-description">{description}</p>
+    <p class="hero-details">{client}{year && <><span aria-hidden="true"> · </span><span>{year}</span></>}</p>
+    <figure>
+      <Image src={image.src} alt={image.alt} widths={[480, 800, 1200, 1600]} sizes="(max-width: 450px) calc(100vw - 40px), (max-width: 1516px) 91vw, 1380px" />
+      {image.caption && <figcaption>{image.caption}</figcaption>}
+    </figure>
+  </div>
+</section>
+<style>
+  .project-hero { font-family: var(--font-body); scroll-margin-top: 6rem; }
+  .hero-inner { padding-block: clamp(32px, 4vw, 56px); }
+  .hero-eyebrow { margin: 0; font-size: 13px; font-weight: 700; line-height: 1.5; text-transform: uppercase; letter-spacing: .06em; }
+  h2 { margin: 24px 0 28px; font: 700 clamp(30px, 3.8vw, 54px)/1.15 var(--font-heading); letter-spacing: -.05em; overflow-wrap: anywhere; }
+  .hero-description { max-width: 900px; margin: 0; color: var(--section-muted); font-size: clamp(18px, 2vw, 26px); line-height: 1.45; }
+  .hero-details { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 28px; color: var(--section-muted); font-size: 13px; font-weight: 700; line-height: 1.5; text-transform: uppercase; }
+  figure { margin: 0; }
+  figure img { display: block; width: 100%; height: auto; }
+  figcaption { margin-top: 10px; color: var(--section-muted); font-size: 14px; line-height: 1.5; }
+</style>
