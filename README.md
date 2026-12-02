@@ -59,13 +59,30 @@ Brand fonts (Manrope and DM Sans) are self-hosted as WOFF2 in `public/fonts/`, a
 
 `src/content/pages/home.md` controls the callout below the homepage hero. Use `layout: quotes` with a `quotes` array; each item requires `quote` and `name`, with optional `role` and `organization`. The carousel inherits the callout's `colorMode`, uses manual side arrows and keyboard navigation, and does not autoplay. About keeps the standard callout layout: omit `layout` (or set `standard`) and provide the usual headline/link fields.
 
+## Video sections
+
+`src/components/shared/VideoSection.astro` provides a responsive YouTube embed with a centered 16:9 player (816px maximum width), section heading, and content-width top divider. It uses the shared fonts, margins, and section palettes.
+
+Pass `headline` and `embedUrl` (the iframe's `src` URL, not the full iframe HTML). Optional props are `eyebrow`, `videoTitle` (defaults to the headline), `id`, and `colorMode` (defaults to `light`). YouTube supplies playback and fullscreen controls; the component adds no autoplay or custom player script.
+
+```astro
+<VideoSection
+  eyebrow={video.eyebrow}
+  headline={video.headline}
+  embedUrl={video.embedUrl}
+  colorMode="light"
+/>
+```
+
+The Downtown Berkeley page at `/projects/downtown-berkeley/` uses this component. Edit `src/content/project-pages/downtown-berkeley.md` for its page title, description, headline, and ordered sections. Each section has `type: video` and nested `props`; the `projectPages` collection validates these entries. `src/pages/projects/[slug].astro` generates a page for each content filename. The sample video is temporary and must be replaced with the Berkeley embed URL before launch. `/services/` is planned separately and has not been created.
+
 ## Project previews
 
 Project cards and teasers use `src/data/projects.ts`. Each project can supply `teaser.subheadline`, `teaser.description`, and an ordered `teaser.images` array of imported assets and alt text. Each image may also have a `caption`; nonblank captions appear below that image, while omitted, empty, or whitespace-only captions produce no caption element. Add optional `href` to an image for a right-aligned “Visit website” link opening in a new tab. The caption/link row is omitted when both fields are blank. The card thumbnail (`image`) is separate; previews without gallery images fall back to it. Every popup includes a “Let's Talk” link to `/contact/`, using the configured base path. Cards open previews without a separate link, and the portfolio filter row is omitted.
 
 Add an optional `teaser.clients` array of client names to display a Clients list below the project description. Omitted or empty lists render no section.
 
-Projects use thumbnail-triggered popup carousels; standalone case-study pages have been removed.
+The Projects listing retains thumbnail-triggered popup carousels. The new Downtown Berkeley detail page is available directly at `/projects/downtown-berkeley/`; links from the listing have not been added yet.
 
 The contact page adapts the theme layout with copy, email addresses, and project types in `src/data/contact.ts`. “Send inquiry” validates the required name, email, and message, then opens a prefilled email to `hello@3rdpersoncreative.com` with all four fields. Visitors must send it from their email app; no backend or delivery service is used. Direct email links remain available as a fallback.
 

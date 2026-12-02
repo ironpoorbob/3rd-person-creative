@@ -1,0 +1,42 @@
+---
+import type { SectionColorProps } from '../../types/section';
+
+export interface Props extends SectionColorProps {
+  eyebrow?: string;
+  headline: string;
+  embedUrl: string;
+  videoTitle?: string;
+  id?: string;
+}
+
+const { eyebrow, headline, embedUrl, videoTitle = headline, id, colorMode = 'light' } = Astro.props;
+---
+
+<section class="video-section brand-section" data-color-mode={colorMode} id={id} aria-label={headline}>
+  <div class="site-content video-inner">
+    {eyebrow && <p class="video-eyebrow">{eyebrow}</p>}
+    <h2>{headline}</h2>
+    <div class="video-player">
+      <iframe
+        src={embedUrl}
+        title={videoTitle}
+        width="560"
+        height="315"
+        loading="lazy"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen
+      ></iframe>
+    </div>
+  </div>
+</section>
+
+<style>
+  .video-section { font-family: var(--font-body); scroll-margin-top: 5rem; }
+  .video-inner { padding-block: clamp(32px, 4vw, 60px); border-top: 1px solid var(--section-line); }
+  .video-eyebrow { margin: 0 0 10px; font-size: 12px; font-weight: 700; line-height: 1.5; letter-spacing: .12em; text-transform: uppercase; }
+  h2 { margin: 0; font: 700 clamp(28px, 3vw, 42px)/1.2 var(--font-heading); letter-spacing: -.045em; overflow-wrap: anywhere; }
+  .video-player { width: min(100%, 816px); margin: 24px auto 0; aspect-ratio: 16 / 9; background: var(--color-brand-ink); }
+  iframe { display: block; width: 100%; height: 100%; border: 0; }
+  iframe:focus-visible { outline: 2px solid var(--section-text); outline-offset: 4px; }
+</style>
