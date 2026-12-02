@@ -1,0 +1,45 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Layout from './Layout.astro';
+import Navbar from '../components/shared/Navbar.astro';
+import Footer from '../components/shared/Footer.astro';
+import DetailCTA from '../components/shared/DetailCTA.astro';
+import BackLink from '../components/shared/BackLink.astro';
+import ProjectIntro from '../components/shared/ProjectIntro.astro';
+import ProjectHero from '../components/shared/ProjectHero.astro';
+import ProjectStory from '../components/shared/ProjectStory.astro';
+import ProjectInfo from '../components/shared/ProjectInfo.astro';
+import ProjectGallery from '../components/shared/ProjectGallery.astro';
+import VideoSection from '../components/shared/VideoSection.astro';
+
+
+interface Props {
+  data: CollectionEntry<'projectPages'>['data'] | CollectionEntry<'servicePages'>['data'];
+}
+const { title, description, backLink, cta, sections } = Astro.props.data;
+---
+
+<Layout title={title} description={description}>
+  <Navbar />
+  <main>
+    {backLink && <div class="detail-back-link brand-section" data-color-mode={backLink.colorMode ?? 'light'}>
+      <div class="site-content"><BackLink text={backLink.text} href={backLink.href} /></div>
+    </div>}
+    {sections.map(section => {
+      if (section.type === 'projectIntro') return <ProjectIntro {...section.props} />;
+      if (section.type === 'projectHero') return <ProjectHero {...section.props} />;
+      if (section.type === 'projectStory') return <ProjectStory {...section.props} />;
+      if (section.type === 'projectInfo') return <ProjectInfo {...section.props} />;
+      if (section.type === 'projectGallery') return <ProjectGallery {...section.props} />;
+      if (section.type === 'video') return <VideoSection {...section.props} />;
+      throw new Error(`Unsupported project section: ${section.type}`);
+    })}
+    {cta && <DetailCTA {...cta} />}
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  main { padding-top: 80px; }
+  .detail-back-link { padding-top: 6px; }
+</style>

@@ -1,35 +1,12 @@
 ---
 import { getCollection, type CollectionEntry } from 'astro:content';
-import Layout from '../../layouts/Layout.astro';
-import Navbar from '../../components/shared/Navbar.astro';
-import Footer from '../../components/shared/Footer.astro';
-import ProjectIntro from '../../components/shared/ProjectIntro.astro';
-import ProjectHero from '../../components/shared/ProjectHero.astro';
-import VideoSection from '../../components/shared/VideoSection.astro';
+import DetailPage from '../../layouts/DetailPage.astro';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projectPages');
   return projects.map(project => ({ params: { slug: project.id }, props: { project } }));
 }
-
 interface Props { project: CollectionEntry<'projectPages'>; }
 const { project } = Astro.props;
-const { title, description, sections } = project.data;
 ---
-
-<Layout title={title} description={description}>
-  <Navbar />
-  <main>
-    {sections.map(section => {
-      if (section.type === 'projectIntro') return <ProjectIntro {...section.props} />;
-      if (section.type === 'projectHero') return <ProjectHero {...section.props} />;
-      if (section.type === 'video') return <VideoSection {...section.props} />;
-      throw new Error(`Unsupported project section: ${section.type}`);
-    })}
-  </main>
-  <Footer />
-</Layout>
-
-<style>
-  main { padding-top: 80px; }
-</style>
+<DetailPage data={project.data} />
