@@ -1,0 +1,38 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Navbar from '../../components/shared/Navbar.astro';
+import Footer from '../../components/shared/Footer.astro';
+import VideoSection from '../../components/shared/VideoSection.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projectPages');
+  return projects.map(project => ({ params: { slug: project.id }, props: { project } }));
+}
+
+interface Props { project: CollectionEntry<'projectPages'>; }
+const { project } = Astro.props;
+const { title, description, headline, sections } = project.data;
+---
+
+<Layout title={title} description={description}>
+  <Navbar />
+  <main>
+    <header class="project-heading brand-section" data-color-mode="light">
+      <div class="site-content">
+        <h1>{headline}</h1>
+      </div>
+    </header>
+    {sections.map(section => {
+      if (section.type === 'video') return <VideoSection {...section.props} />;
+      throw new Error(`Unsupported project section: ${section.type}`);
+    })}
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  main { padding-top: 80px; }
+  .project-heading { padding-block: clamp(40px, 6vw, 80px); }
+  h1 { margin: 0; font: 700 clamp(36px, 5vw, 64px)/1.1 var(--font-heading); letter-spacing: -.055em; overflow-wrap: anywhere; }
+</style>

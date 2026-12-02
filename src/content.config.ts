@@ -126,4 +126,24 @@ const pages = defineCollection({
   }),
 });
 
-export const collections = { blog, pages };
+const projectPages = defineCollection({
+  loader: glob({ base: './src/content/project-pages', pattern: '*.md' }),
+  schema: z.object({
+    title: z.string().min(1),
+    description: z.string().min(1),
+    headline: z.string().min(1),
+    sections: z.array(z.object({
+      type: z.literal('video'),
+      props: z.object({
+        eyebrow: z.string().optional(),
+        headline: z.string().min(1),
+        embedUrl: z.string().url(),
+        videoTitle: z.string().min(1).optional(),
+        id: z.string().optional(),
+        colorMode: z.enum(colorModes).optional(),
+      }).strict(),
+    }).strict()),
+  }),
+});
+
+export const collections = { blog, pages, projectPages };
