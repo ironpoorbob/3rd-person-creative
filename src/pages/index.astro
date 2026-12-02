@@ -10,7 +10,7 @@ const home = await getEntry('pages', 'home');
 if (!home) throw new Error('Missing Home page content: src/content/pages/home.md');
 ---
 
-<Layout title={home.data.title}>
+<Layout title={home.data.title} description={home.data.description}>
   <Navbar />
   <main>
     <Hero />

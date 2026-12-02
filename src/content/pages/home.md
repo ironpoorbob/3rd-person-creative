@@ -1,5 +1,6 @@
 ---
-title: "3rd Person Creative"
+title: "San Francisco Branding & Design Studio | 3rd Person Creative"
+description: "3rd Person Creative is a San Francisco studio specializing in brand strategy, visual identity, place branding, and beverage packaging design."
 sections:
   - type: callout
     props:

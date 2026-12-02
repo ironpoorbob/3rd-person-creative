@@ -28,6 +28,7 @@ const pages = defineCollection({
   }),
   schema: ({ image }) => z.object({
     title: z.string().min(1),
+    description: z.string().min(1).optional(),
     sections: z.array(z.discriminatedUnion('type', [
       z.object({
         type: z.literal('pageIntro'),

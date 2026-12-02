@@ -1,7 +1,7 @@
 // src/consts.ts
 import { withBase } from './utils/paths';
 
-// Site metadata
+// Global brand name and fallback page title. Page-specific titles override this.
 export const SITE_TITLE = '3rd Person Creative';
 export const SITE_DESCRIPTION = 'Brand strategy and design for startups and established businesses. We help you find your difference, sharpen your story, and build a brand that stands apart.';
 
