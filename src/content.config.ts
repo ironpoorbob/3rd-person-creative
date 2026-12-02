@@ -128,21 +128,46 @@ const pages = defineCollection({
 
 const projectPages = defineCollection({
   loader: glob({ base: './src/content/project-pages', pattern: '*.md' }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     title: z.string().min(1),
     description: z.string().min(1),
-    headline: z.string().min(1),
-    sections: z.array(z.object({
-      type: z.literal('video'),
-      props: z.object({
-        eyebrow: z.string().optional(),
-        headline: z.string().min(1),
-        embedUrl: z.string().url(),
-        videoTitle: z.string().min(1).optional(),
-        id: z.string().optional(),
-        colorMode: z.enum(colorModes).optional(),
+    sections: z.array(z.discriminatedUnion('type', [
+      z.object({
+        type: z.literal('projectIntro'),
+        props: z.object({
+          headline: z.string().min(1),
+          description: z.string().min(1),
+          backLink: z.object({ text: z.string().min(1), href: z.string().min(1) }),
+          links: z.array(z.object({ text: z.string().min(1), href: z.string().min(1) })).optional(),
+          id: z.string().optional(),
+          colorMode: z.enum(colorModes).optional(),
+        }).strict(),
       }).strict(),
-    }).strict()),
+      z.object({
+        type: z.literal('projectHero'),
+        props: z.object({
+          eyebrow: z.string().min(1),
+          headline: z.string().min(1),
+          description: z.string().min(1),
+          client: z.string().min(1),
+          year: z.string().optional(),
+          image: z.object({ src: image(), alt: z.string().min(1), caption: z.string().optional() }),
+          id: z.string().optional(),
+          colorMode: z.enum(colorModes).optional(),
+        }).strict(),
+      }).strict(),
+      z.object({
+        type: z.literal('video'),
+        props: z.object({
+          eyebrow: z.string().optional(),
+          headline: z.string().min(1),
+          embedUrl: z.string().url(),
+          videoTitle: z.string().min(1).optional(),
+          id: z.string().optional(),
+          colorMode: z.enum(colorModes).optional(),
+        }).strict(),
+      }).strict(),
+    ])),
   }),
 });
 
