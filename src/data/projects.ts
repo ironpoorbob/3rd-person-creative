@@ -4,7 +4,7 @@ import placeBrandingTruck from '../assets/img/projects/place-branding/place _bra
 import placeBrandingMesaIdentity from '../assets/img/projects/place-branding/place _branding_IMAGES_03.jpg';
 import placeBrandingMesaSign from '../assets/img/projects/place-branding/place _branding_IMAGES_04.jpg';
 import placeBrandingBanners from '../assets/img/projects/place-branding/identity_IMAGES_01a.jpg';
-export interface Project { title: string; category: string; location?: string; year?: string; image: ImageMetadata; alt: string; teaser?: { subheadline?: string; description: string; clients?: string[]; images?: {src: ImageMetadata; alt: string; caption?: string; href?: string}[] } }
+export interface Project { title: string; category: string; location?: string; year?: string; image: ImageMetadata; alt: string; teaser?: { projectHref?: string; subheadline?: string; description: string; clients?: string[]; images?: {src: ImageMetadata; alt: string; caption?: string; href?: string}[] } }
 import packagingImage2 from '../assets/img/projects/packaging/packaging_IMAGES_02.jpg';
 import packagingImage3 from '../assets/img/projects/packaging/Packaging_IMAGES_03.jpg';
 import packagingImage4 from '../assets/img/projects/packaging/Packaging_IMAGES_04.jpg';
@@ -38,6 +38,7 @@ export const projects: Project[] = [
     image: placeBrandingBanners,
     alt: "Downtown Berkeley place branding",
     teaser: {
+      projectHref: "/projects/downtown-berkeley/",
       subheadline: "Giving places a personality. And people a reason to connect.",
       description: "Every place has a story worth telling. We combine strategy, community insights, and creative storytelling to build distinctive identities that celebrate local character, inspire connection, and create a lasting sense of place. From downtown districts to vibrant destinations, we turn what makes a place unique into a brand people can see, feel, and experience.",
       clients: [
