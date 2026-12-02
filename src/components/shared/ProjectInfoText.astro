@@ -1,0 +1,21 @@
+---
+export interface Props {
+  eyebrow?: string;
+  headline: string;
+  paragraphs: string[];
+}
+const { eyebrow, headline, paragraphs } = Astro.props;
+---
+<div class="info-text">
+  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+  <h2>{headline}</h2>
+  {paragraphs.map(paragraph => <p class="copy">{paragraph}</p>)}
+</div>
+
+<style>
+  .info-text { min-width: 0; overflow-wrap: anywhere; }
+  .eyebrow { margin: 0 0 10px; color: #af5b45; font-size: 13px; font-weight: 700; line-height: 1.5; text-transform: uppercase; letter-spacing: .06em; }
+  h2 { margin: 0 0 16px; font: 700 clamp(26px, 2.7vw, 38px)/1.2 var(--font-heading); letter-spacing: -.04em; }
+  .copy { margin: 0; font-size: clamp(17px, 1.6vw, 21px); line-height: 1.55; color: var(--section-muted); }
+  .copy + .copy { margin-top: 18px; }
+</style>
