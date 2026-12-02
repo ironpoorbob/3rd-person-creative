@@ -74,7 +74,7 @@ Pass `headline` and `embedUrl` (the iframe's `src` URL, not the full iframe HTML
 />
 ```
 
-The Downtown Berkeley page at `/projects/downtown-berkeley/` uses this component. Edit `src/content/project-pages/downtown-berkeley.md` for its page title, description, headline, and ordered sections. Each section has `type: video` and nested `props`; the `projectPages` collection validates these entries. `src/pages/projects/[slug].astro` generates a page for each content filename. The sample video is temporary and must be replaced with the Berkeley embed URL before launch. `/services/` is planned separately and has not been created.
+The Downtown Berkeley page at `/projects/downtown-berkeley/` uses this component. Edit `src/content/project-pages/downtown-berkeley.md` for its page title, description, headline, and ordered sections. Sections use `type: projectIntro`, `projectHero`, or `video`, with nested `props`; the `projectPages` collection validates these entries. Start with one `projectIntro` for the H1, description, back link, and optional section links. `projectHero` supplies an H2, eyebrow, description, client/year, and an imported image with alt text and optional caption. Image paths are relative to the Markdown entry. All three components accept the shared `colorMode` options. `src/pages/projects/[slug].astro` generates a page for each content filename. The sample video is temporary and must be replaced with the Berkeley embed URL before launch. `/services/` is planned separately and has not been created.
 
 ## Project previews
 
