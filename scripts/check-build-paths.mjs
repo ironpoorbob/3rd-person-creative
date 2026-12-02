@@ -45,13 +45,13 @@ for (const file of files(output)) {
   }
 }
 
-// Homepage section links must retain the base path even from nested pages.
-for (const route of ['', 'about', 'blog']) {
+// Primary navigation must retain the base path, including on nested detail pages.
+for (const route of ['', 'about', 'projects', 'contact', 'projects/downtown-berkeley', 'services/place-branding']) {
   const html = readFileSync(join(site, route, 'index.html'), 'utf8');
   const nav = html.match(/<nav\b[^>]*aria-label="Primary navigation"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert.ok(nav, `Missing primary navigation on ${route || 'home'}`);
-  for (const section of ['approach', 'services', 'people']) {
-    assert.ok(nav.includes(`href="${base}#${section}"`), `Missing base-aware ${section} link`);
+  for (const section of ['about', 'projects', 'contact']) {
+    assert.ok(nav.includes(`href="${base}${section}/"`), `Missing base-aware ${section} link`);
   }
 }
 
